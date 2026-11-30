@@ -264,6 +264,13 @@
     <!-- Renderizado dinámicamente por JavaScript -->
   </main>
 
+  <button onclick="openProgressShareModal()" title="Quiero conocer más del Señor" class="no-print fixed bottom-20 right-3 sm:right-6 z-40 flex items-center gap-2 rounded-full bg-terracotta px-4 py-3 font-sans text-xs sm:text-sm font-semibold text-white shadow-xl transition-all hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-terracotta focus:ring-offset-2">
+    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 01-1.2 4.3 8.5 8.5 0 01-7.3 4.2 8.4 8.4 0 01-4.1-1.1L3 20l1.2-5.2a8.4 8.4 0 01-1.1-4.2 8.5 8.5 0 014.2-7.3A8.4 8.4 0 0111.5 2h.5a8.5 8.5 0 019 9v.5z"/>
+    </svg>
+    <span>Quiero conocer más</span>
+  </button>
+
   <!-- BARRA INFERIOR DE NAVEGACIÓN RÁPIDA EN MÓVIL -->
   <nav id="bottomNav" class="no-print sticky bottom-0 z-30 bg-paper/95 backdrop-blur-md border-t border-forest/10 px-4 py-2.5">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
@@ -483,6 +490,26 @@
         <button onclick="closeIndexModal()" class="rounded-xl bg-forest px-4 py-2.5 text-paper font-sans text-sm font-semibold hover:brightness-90 transition-colors">Seguir leyendo</button>
       </footer>
     </div>
+  </div>
+
+  <div id="progressShareModal" class="no-print modal-backdrop fixed inset-0 z-[60] hidden items-center justify-center backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="progressShareModalTitle" onclick="if(event.target === this) closeProgressShareModal()">
+    <section class="relative w-full max-w-lg rounded-3xl border-2 border-forest/15 bg-paper p-6 shadow-2xl sm:p-8">
+      <button id="closeProgressShareModalBtn" onclick="closeProgressShareModal()" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-card text-forest transition-colors hover:bg-peach/40" aria-label="Cerrar">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <p class="mb-2 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">Un espacio para crecer</p>
+      <h2 id="progressShareModalTitle" class="mb-3 pr-10 font-serif text-2xl font-bold text-forest">Conoce más del Señor</h2>
+      <p id="progressShareSummary" class="mb-2 font-sans text-sm leading-relaxed text-ink/80"></p>
+      <p class="mb-5 font-sans text-xs leading-relaxed text-ink/65">El mensaje incluirá brevemente el punto del recorrido en el que vas, para que puedan acompañarte mejor. Podrás revisarlo antes de enviarlo por WhatsApp.</p>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <a id="progressShareManBtn" href="#" onclick="closeProgressShareModal()" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-forest px-4 py-3 text-center font-sans text-sm font-semibold text-paper shadow-sm transition-all hover:brightness-90">
+          Soy hombre
+        </a>
+        <a id="progressShareWomanBtn" href="#" onclick="closeProgressShareModal()" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-terracotta px-4 py-3 text-center font-sans text-sm font-semibold text-white shadow-sm transition-all hover:brightness-90">
+          Soy mujer
+        </a>
+      </div>
+    </section>
   </div>
 
   <script src="./maestro-content.js"></script>
@@ -851,6 +878,7 @@
     }
 
     let indexReturnFocus = null;
+    let progressShareReturnFocus = null;
 
     function openIndexModal() {
       const modal = document.getElementById('tocModal');
@@ -876,6 +904,49 @@
       closeIndexModal();
       navigateTo(viewName);
     }
+
+    function createProgressWhatsAppUrl(phoneNumber, gender) {
+      const completedCount = appState.completedDays.length;
+      const progressMessage = completedCount === 16
+        ? 'Terminé el devocional Maestro (16 de 16 días) y deseo seguir creciendo en el conocimiento del Señor.'
+        : completedCount === 0
+          ? 'Estoy comenzando el devocional Maestro (0 de 16 días completados) y deseo crecer en el conocimiento del Señor.'
+          : `Voy avanzando en el devocional Maestro: he completado ${completedCount} de 16 días. Deseo seguir creciendo en el conocimiento del Señor.`;
+      const message = `Hola, soy ${gender}. ${progressMessage}`;
+      return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    }
+
+    function openProgressShareModal() {
+      const modal = document.getElementById('progressShareModal');
+      const completedCount = appState.completedDays.length;
+      const summary = completedCount === 16
+        ? '¡Terminaste el recorrido de 16 días! El mensaje lo mencionará como parte de tu camino.'
+        : completedCount === 0
+          ? 'El mensaje expresará que estás comenzando el recorrido y deseas conocer más del Señor.'
+          : `¡Vas avanzando! Llevas ${completedCount} de 16 días. El mensaje incluirá ese contexto para que puedan acompañarte.`;
+      document.getElementById('progressShareSummary').textContent = summary;
+      document.getElementById('progressShareManBtn').href = createProgressWhatsAppUrl('573105825228', 'un hombre');
+      document.getElementById('progressShareWomanBtn').href = createProgressWhatsAppUrl('573114951646', 'una mujer');
+      progressShareReturnFocus = document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      document.getElementById('closeProgressShareModalBtn').focus();
+    }
+
+    function closeProgressShareModal() {
+      const modal = document.getElementById('progressShareModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      if (progressShareReturnFocus && progressShareReturnFocus.isConnected) progressShareReturnFocus.focus();
+      progressShareReturnFocus = null;
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeProgressShareModal();
+    });
 
     function applyAppearance() {
       const root = document.documentElement;
