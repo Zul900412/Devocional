@@ -222,7 +222,7 @@
       <!-- Acciones Rápidas: Instalar App Directo, Imprimir, Compartir, Índice -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- BOTÓN DE INSTALACIÓN DIRECTA EN CELULARES (Sin cuadros de instrucciones) -->
-        <button id="headerInstallBtn" onclick="triggerDirectInstall()" class="flex items-center gap-1.5 bg-terracotta hover:brightness-90 active:scale-95 text-white font-sans text-xs sm:text-sm font-semibold px-3 py-2 rounded-full shadow-md transition-all cursor-pointer">
+        <button id="headerInstallBtn" onclick="triggerDirectInstall()" aria-label="Instalar Maestro" class="flex items-center gap-1.5 bg-terracotta hover:brightness-90 active:scale-95 text-white font-sans text-xs sm:text-sm font-semibold px-3 py-2 rounded-full shadow-md transition-all cursor-pointer">
           <svg id="installIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
           </svg>
@@ -496,6 +496,28 @@
     </div>
   </div>
 
+  <div id="installHelpModal" class="no-print modal-backdrop fixed inset-0 z-[70] hidden items-center justify-center backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" aria-describedby="installHelpDescription" onclick="if(event.target === this) closeInstallHelpModal()">
+    <section class="bg-paper border-2 border-forest/15 rounded-3xl max-w-lg w-full shadow-2xl p-5 sm:p-7">
+      <header class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-terracotta">Instalación en iPhone o iPad</span>
+          <h2 id="installHelpTitle" class="font-serif text-2xl font-bold text-forest mt-1">Añadir Maestro a la pantalla de inicio</h2>
+        </div>
+        <button id="closeInstallHelpBtn" type="button" onclick="closeInstallHelpModal()" class="w-10 h-10 shrink-0 rounded-full bg-card hover:bg-peach/40 text-forest flex items-center justify-center transition-colors" aria-label="Cerrar instrucciones de instalación">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <p id="installHelpDescription" class="font-sans text-sm leading-relaxed text-ink/80 mb-4">En iPhone o iPad, la instalación se hace manualmente desde Safari:</p>
+      <ol class="list-decimal pl-5 space-y-3 font-sans text-sm leading-relaxed text-ink/80">
+        <li>Abre este enlace en Safari. Si estás en Chrome o dentro de otra aplicación, copia el enlace y ábrelo en Safari.</li>
+        <li>En Safari, toca <strong>Compartir</strong> (el icono de un cuadro con una flecha hacia arriba, no el botón Compartir de Maestro).</li>
+        <li>Desplázate por las opciones y toca <strong>Añadir a pantalla de inicio</strong>.</li>
+        <li>Confirma tocando <strong>Añadir</strong>.</li>
+      </ol>
+      <p class="font-sans text-xs leading-relaxed text-forest/75 mt-4">El icono de Maestro aparecerá en la pantalla de inicio y podrás abrir el devocional desde allí.</p>
+    </section>
+  </div>
+
   <script src="./maestro-content.js"></script>
   <script src="./maestro-sermons.js"></script>
   <script>
@@ -529,6 +551,7 @@
     let deferredPrompt = null;
     let isInstalled = false;
     let installStatusResolved = false;
+    let installHelpReturnFocus = null;
 
     function createPwaIconDataUrl(size) {
       const canvas = document.createElement('canvas');
@@ -654,17 +677,44 @@
       const coverBtn = document.getElementById('coverInstallBtn');
       const coverTxt = document.getElementById('coverInstallText');
       const shouldShowInstall = installStatusResolved && !isInstalled;
+      const isIOS = isIOSDevice();
 
       [headerBtn, coverBtn].forEach(button => {
         if (!button) return;
         button.classList.toggle('hidden', !shouldShowInstall);
       });
 
-      if (shouldShowInstall && headerTxt) headerTxt.textContent = 'Instalar Maestro';
-      if (shouldShowInstall && coverTxt) coverTxt.textContent = 'Instalar Maestro';
+      if (shouldShowInstall && headerTxt) headerTxt.textContent = isIOS ? 'Cómo instalar' : 'Instalar Maestro';
+      if (shouldShowInstall && coverTxt) coverTxt.textContent = isIOS ? 'Cómo instalar en iPhone o iPad' : 'Instalar Maestro en el celular';
+      if (headerBtn) headerBtn.setAttribute('aria-label', isIOS ? 'Cómo instalar Maestro en iPhone o iPad' : 'Instalar Maestro');
+      if (coverBtn) coverBtn.setAttribute('aria-label', isIOS ? 'Cómo instalar Maestro en iPhone o iPad' : 'Instalar Maestro en el celular');
     }
 
-    // DISPARADOR DIRECTO Y AUTOMÁTICO DE INSTALACIÓN (Sin mostrar instrucciones manuales)
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function openInstallHelpModal() {
+      const modal = document.getElementById('installHelpModal');
+      installHelpReturnFocus = document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('closeInstallHelpBtn').focus();
+    }
+
+    function closeInstallHelpModal() {
+      const modal = document.getElementById('installHelpModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (installHelpReturnFocus && typeof installHelpReturnFocus.focus === 'function') {
+        installHelpReturnFocus.focus();
+      }
+      installHelpReturnFocus = null;
+    }
+
+    // Usa el aviso nativo cuando existe y muestra instrucciones manuales en iOS.
     async function triggerDirectInstall() {
       if (isInstalled) {
         showToast('La app ya está instalada en tu pantalla de inicio ✓');
@@ -672,6 +722,10 @@
       }
 
       if (!deferredPrompt) {
+        if (isIOSDevice()) {
+          openInstallHelpModal();
+          return;
+        }
         showToast('Este navegador no permite la instalación directa');
         return;
       }
@@ -2020,6 +2074,7 @@
       applyAppearance();
       setupPWA();
       renderCurrentView(false);
+      updateInstallButtonsUI();
 
       document.addEventListener('click', event => {
         const panel = document.getElementById('appearancePanel');
@@ -2037,19 +2092,23 @@
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
           closeIndexModal();
+          closeInstallHelpModal();
           closeAppearancePanel(true);
           closePrintModal();
           return;
         }
 
         if (event.key !== 'Tab') return;
-        const modal = document.getElementById('tocModal');
+        const installModal = document.getElementById('installHelpModal');
+        const tocModal = document.getElementById('tocModal');
+        const modal = !installModal.classList.contains('hidden') ? installModal : tocModal;
         if (!modal || modal.classList.contains('hidden')) return;
         const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
           .filter(element => element.getClientRects().length > 0);
         if (!focusable.length) {
           event.preventDefault();
-          document.getElementById('closeIndexModalBtn').focus();
+          const closeButton = modal.querySelector('button');
+          if (closeButton) closeButton.focus();
           return;
         }
 
