@@ -1,10 +1,11 @@
-const CACHE_NAME = 'maestro-app-v17';
+const CACHE_NAME = 'maestro-app-v18';
 const APP_ASSETS = [
   './index.html',
   './Devocional.html',
   './maestro-content.js',
   './maestro-sermons.js',
   './Logo.jpg',
+  './favicon.png',
   './icon-192.png',
   './icon-512.png',
   './icon-rounded-192.png',
