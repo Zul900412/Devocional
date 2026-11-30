@@ -968,20 +968,30 @@
     // ============================================================================
     function render16DotsGrid(currentDay) {
       // Exactamente como en el PDF: 3 filas de 5 círculos + 1 círculo en la 4ta fila = 16
-      let dotsHtml = '<div class="grid grid-cols-5 gap-1.5 w-fit mt-1.5">';
+      let dotsHtml = '<div role="group" aria-label="Navegar por los días" class="grid grid-cols-5 gap-0.5 w-fit mt-1.5">';
       for (let i = 1; i <= 16; i++) {
-        let cls = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full transition-all ';
-        if (i < currentDay) {
+        const isCompleted = appState.completedDays.includes(i);
+        const isCurrent = i === currentDay;
+        let dotClass = 'w-3 h-3 rounded-full transition-all ';
+        if (isCompleted) {
+          dotClass += isCurrent ? 'bg-sage ring-2 ring-sage/60 scale-110' : 'bg-sage';
+        } else if (i < currentDay) {
           // Días anteriores rellenos en terracota o bosque
-          cls += (currentDay % 2 === 0 && currentDay >= 8) ? 'bg-forest' : 'bg-terracotta';
-        } else if (i === currentDay) {
+          dotClass += (currentDay % 2 === 0 && currentDay >= 8) ? 'bg-forest' : 'bg-terracotta';
+        } else if (isCurrent) {
           // Día actual resaltado en verde bosque oscuro
-          cls += 'bg-forest ring-2 ring-forest/30 scale-110';
+          dotClass += 'bg-forest ring-2 ring-forest/30 scale-110';
         } else {
           // Días siguientes borde arena/melocotón
-          cls += 'border border-forest/20 bg-transparent';
+          dotClass += 'border border-forest/20 bg-transparent';
         }
-        dotsHtml += `<span class="${cls}" title="Día ${i}"></span>`;
+        const completionLabel = isCompleted ? ', completado' : '';
+        const currentLabel = isCurrent ? ', día actual' : '';
+        dotsHtml += `
+          <button type="button" onclick="navigateTo('day-${i}')" class="w-5 h-5 shrink-0 inline-flex items-center justify-center rounded-full p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-1" aria-label="Abrir día ${i}${completionLabel}${currentLabel}" title="Día ${i}${completionLabel}" ${isCurrent ? 'aria-current="step"' : ''}>
+            <span class="${dotClass}" aria-hidden="true"></span>
+          </button>
+        `;
       }
       dotsHtml += '</div>';
       return dotsHtml;

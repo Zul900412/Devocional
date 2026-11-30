@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maestro-app-v15';
+const CACHE_NAME = 'maestro-app-v16';
 const APP_ASSETS = [
   './index.html',
   './Devocional.html',
