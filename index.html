@@ -493,6 +493,24 @@
     // ============================================================================
     const DEVOTIONAL_DATA = window.MAESTRO_CONTENT;
     DEVOTIONAL_DATA.closingSections = DEVOTIONAL_DATA.ending;
+    const DAY_OPENING_QUOTES = {
+      1: 'Jesucristo no comenzó a existir en Belén. Él es eterno.',
+      2: 'Jesús no dijo solamente que existía antes de Abraham. Se identificó con una expresión que revela su identidad divina.',
+      3: 'El Hijo eterno no se disfrazó de hombre: asumió nuestra humanidad.',
+      4: 'Jesús no vino a mejorar nuestra existencia terrenal. Vino a quitar nuestro pecado.',
+      5: 'No basta con saber lo que otros dicen de Jesús. Llega el momento de responder personalmente.',
+      6: 'Jesús nunca prometió a sus seguidores una vida sin dificultad. Les prometió su presencia, su paz y su victoria final.',
+      7: 'Jesús no condenó el trabajo ni la provisión, pero fue implacable con el corazón que confía en el dinero.',
+      8: 'Jesús sintió profundamente, pero jamás permitió que sus emociones ocuparan el lugar de la voluntad del Padre.',
+      9: 'La oración de Jesús no es un mecanismo para conseguir lo que queremos: es una relación con un Padre que sabe lo que necesitamos.',
+      10: 'Jesús advirtió que no todo el que habla en su nombre le pertenece. Por eso nos pide examinar lo que oímos.',
+      11: 'Jesús dijo que el mundo conocería a sus discípulos por el amor que se tuvieran entre sí.',
+      12: 'La resurrección de Jesús es el fundamento de nuestra fe y la razón de una esperanza que no termina en esta vida.',
+      13: 'Jesús no nos dejó la tarea de exhibir lo que ha hecho por nosotros. Nos dejó la tarea de anunciarlo a Él.',
+      14: 'El mismo Jesús que subió al cielo regresará, y nuestra manera de vivir hoy se entiende a la luz de ese día.',
+      15: 'Conocerlo de verdad nos lleva a tratarlo como Él es: el Hijo amado del Padre, el Señor y el Rey.',
+      16: 'El propósito de todo este recorrido no es saber más sobre Jesús, sino conocerlo y seguirlo.'
+    };
 
     // ============================================================================
     // 2. CONFIGURACIÓN PWA E INSTALACIÓN
@@ -1266,6 +1284,7 @@
       const savedResponseId = dayObj.day === 1 ? 'day1_starting_point' : 'day16_final_reflection';
       const savedResponseLabel = dayObj.day === 1 ? 'Tu punto de partida' : 'Tu reflexión al terminar';
       const content = dayObj.content;
+      const openingQuote = DAY_OPENING_QUOTES[dayObj.day];
       const reflectionIndex = content.findIndex(text => /^Examina tu corazón$/i.test(text.trim()));
       const prayerIndex = content.findIndex(text => /^Oración(?:\s|$)/i.test(text.trim()));
       const takeawayIndex = content.findIndex(text => /^Para llevar contigo hoy$/i.test(text.trim()));
@@ -1299,7 +1318,8 @@
           trailingNumberedFragment &&
           !trailingNumberedFragment[2].startsWith('¿') &&
           trailingNumberedFragment[2].endsWith('?') &&
-          nextText.startsWith('¿') &&
+          nextText &&
+          !/^\d+[.)]?$/.test(nextText) &&
           !nextText.endsWith('?')
         ) {
           orderedQuestionItems.push(`${trailingNumberedFragment[1]}. ${nextText} ${trailingNumberedFragment[2]}`);
@@ -1421,12 +1441,15 @@
           ${renderDayHeaderBadge(dayObj.day)}
           <header class="mb-6">
             <h1 class="font-serif text-2xl sm:text-4xl font-bold text-forest leading-tight mb-3">${escapeHtml(dayObj.title)}</h1>
-            <p class="font-serif italic text-base sm:text-lg text-ink/85 leading-relaxed mb-4">${escapeHtml(dayObj.subtitle)}</p>
+            ${dayObj.subtitle && dayObj.subtitle.trim() !== openingQuote ? `<p class="font-serif italic text-base sm:text-lg text-ink/85 leading-relaxed mb-4">${escapeHtml(dayObj.subtitle)}</p>` : ''}
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-paper font-sans text-xs sm:text-sm font-bold tracking-wide">
               <span class="text-peach">LECTURA:</span>
               <span>${escapeHtml(dayObj.reading)}</span>
             </div>
           </header>
+          <blockquote class="my-6 pl-4 sm:pl-5 py-3 pr-4 border-l-4 border-terracotta bg-card/75 rounded-r-2xl font-serif italic font-medium text-base sm:text-reading leading-relaxed text-forest">
+            ${escapeHtml(openingQuote)}
+          </blockquote>
           <div class="border-t border-forest/10 pt-2">${renderSourceContent(content.slice(0, introEnd))}</div>
           ${questionsHtml}
           ${additionalItems.length ? `<div class="mt-6">${renderSourceContent(additionalItems)}</div>` : ''}
