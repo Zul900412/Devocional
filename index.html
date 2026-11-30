@@ -285,7 +285,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-    <section id="appearancePanel" class="no-print hidden absolute bottom-full left-1/2 z-50 mb-2 w-72 max-w-[calc(100vw-1rem)] -translate-x-1/2 rounded-2xl border border-forest/15 bg-paper p-4 shadow-xl" aria-label="Apariencia de lectura">
+    <section id="appearancePanel" class="no-print hidden absolute bottom-full left-1/2 z-50 mb-2 w-72 max-w-[calc(100vw-1rem)] max-h-[80vh] -translate-x-1/2 overflow-y-auto rounded-2xl border border-forest/15 bg-paper p-4 shadow-xl" aria-label="Ajustes de lectura y datos">
       <div class="flex items-center justify-between gap-3 mb-4">
         <h2 class="font-serif text-lg font-bold text-forest">Apariencia</h2>
         <button onclick="closeAppearancePanel()" class="w-8 h-8 rounded-full bg-card hover:bg-peach/40 text-forest flex items-center justify-center" aria-label="Cerrar ajustes de lectura">
@@ -303,6 +303,16 @@
         <button onclick="setReadingFontSize('small')" data-font-size-choice="small" aria-pressed="false" class="rounded-lg bg-card px-2 py-2 font-sans text-xs font-semibold text-forest transition-colors">Pequeño</button>
         <button onclick="setReadingFontSize('normal')" data-font-size-choice="normal" aria-pressed="true" class="rounded-lg bg-forest px-2 py-2 font-sans text-xs font-semibold text-paper transition-colors">Normal</button>
         <button onclick="setReadingFontSize('large')" data-font-size-choice="large" aria-pressed="false" class="rounded-lg bg-card px-2 py-2 font-sans text-xs font-semibold text-forest transition-colors">Grande</button>
+      </div>
+      <div class="mt-4 border-t border-forest/10 pt-4">
+        <h3 class="font-serif text-base font-bold text-forest mb-1">Datos y respaldo</h3>
+        <p class="font-sans text-xs leading-relaxed text-ink/70 mb-3">Guarda una copia de tu avance, respuestas y notas en un archivo para conservarla o cargarla después.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadBackup()" class="rounded-xl bg-forest px-3 py-2.5 font-sans text-xs font-semibold text-paper transition-colors hover:brightness-90">Guardar respaldo</button>
+          <button type="button" onclick="document.getElementById('backupFileInput').click()" class="rounded-xl bg-card px-3 py-2.5 font-sans text-xs font-semibold text-forest transition-colors hover:bg-peach/40">Cargar respaldo</button>
+        </div>
+        <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupFile(this.files && this.files[0])">
+        <button type="button" onclick="resetDevotional()" class="mt-3 w-full rounded-xl border border-terracotta/30 px-3 py-2.5 text-left font-sans text-xs font-semibold text-terracotta transition-colors hover:bg-peach/25">Reiniciar devocional</button>
       </div>
     </section>
   </nav>
@@ -730,6 +740,8 @@
     // 3. ESTADO DE LECTURA Y REFLEXIONES GUARDADAS EN LOCALSTORAGE
     // ============================================================================
     const STORAGE_KEY = 'conociendo_jesus_state_v1';
+    const BACKUP_FORMAT = 'maestro-devocional-backup';
+    const BACKUP_VERSION = 1;
     let storageWarningShown = false;
     let appState = {
       view: 'cover',
@@ -790,6 +802,151 @@
         }
       }
       updateProgressUI();
+    }
+
+    function validateBackup(backup) {
+      if (
+        !backup ||
+        typeof backup !== 'object' ||
+        Array.isArray(backup) ||
+        backup.format !== BACKUP_FORMAT ||
+        backup.version !== BACKUP_VERSION
+      ) {
+        throw new Error('El formato o la versión del respaldo no son compatibles');
+      }
+
+      const state = backup.state;
+      if (!state || typeof state !== 'object' || Array.isArray(state)) {
+        throw new Error('El respaldo no contiene un estado válido');
+      }
+      if (typeof state.view !== 'string' || !VIEW_ORDER.includes(state.view)) {
+        throw new Error('La vista guardada no es válida');
+      }
+      if (
+        !Array.isArray(state.completedDays) ||
+        state.completedDays.some(day => !Number.isInteger(day) || day < 1 || day > 16) ||
+        new Set(state.completedDays).size !== state.completedDays.length
+      ) {
+        throw new Error('El progreso guardado no es válido');
+      }
+      if (!state.responses || typeof state.responses !== 'object' || Array.isArray(state.responses)) {
+        throw new Error('Las respuestas guardadas no son válidas');
+      }
+      const responses = {};
+      Object.entries(state.responses).forEach(([key, value]) => {
+        if (!/^[a-zA-Z0-9_-]+$/.test(key) || typeof value !== 'string') {
+          throw new Error('Una respuesta guardada no es válida');
+        }
+        responses[key] = value;
+      });
+      if (
+        !state.preferences ||
+        typeof state.preferences !== 'object' ||
+        !['light', 'dark'].includes(state.preferences.theme) ||
+        !['small', 'normal', 'large'].includes(state.preferences.fontSize)
+      ) {
+        throw new Error('Las preferencias guardadas no son válidas');
+      }
+
+      return {
+        view: state.view,
+        completedDays: [...state.completedDays],
+        responses,
+        preferences: {
+          theme: state.preferences.theme,
+          fontSize: state.preferences.fontSize
+        }
+      };
+    }
+
+    function persistStateSnapshot(state, errorMessage) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        console.error('No se pudo guardar el estado del devocional:', error);
+        showToast(errorMessage);
+        return false;
+      }
+    }
+
+    function downloadBackup() {
+      let objectUrl = '';
+      try {
+        const backup = {
+          format: BACKUP_FORMAT,
+          version: BACKUP_VERSION,
+          exportedAt: new Date().toISOString(),
+          state: appState
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = `maestro-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        showToast('Respaldo descargado');
+      } catch (error) {
+        console.error('No se pudo descargar el respaldo:', error);
+        showToast('No se pudo descargar el respaldo');
+      }
+    }
+
+    async function importBackupFile(file) {
+      const fileInput = document.getElementById('backupFileInput');
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('El archivo de respaldo no puede superar los 10 MB');
+        fileInput.value = '';
+        return;
+      }
+
+      try {
+        const backup = JSON.parse(await file.text());
+        const restoredState = validateBackup(backup);
+        if (!window.confirm('Cargar este respaldo reemplazará el avance, las respuestas, las notas y los ajustes guardados en este dispositivo. ¿Deseas continuar?')) {
+          return;
+        }
+        if (!persistStateSnapshot(restoredState, 'No se pudo guardar el respaldo; tus datos actuales siguen intactos.')) {
+          return;
+        }
+        appState = restoredState;
+        applyAppearance();
+        closeAppearancePanel(true);
+        renderCurrentView(true);
+        showToast('Respaldo cargado correctamente');
+      } catch (error) {
+        console.error('No se pudo cargar o validar el respaldo:', error);
+        showToast('No se pudo cargar. Verifica que sea un respaldo válido de Maestro.');
+      } finally {
+        fileInput.value = '';
+      }
+    }
+
+    function resetDevotional() {
+      if (!window.confirm('Esto borrará los días completados, todas tus respuestas y notas. Se conservarán el tema y el tamaño de letra. ¿Reiniciar el devocional?')) {
+        return;
+      }
+      const resetState = {
+        ...appState,
+        view: 'cover',
+        completedDays: [],
+        responses: {
+          day1_starting_point: '',
+          day5_written_response: '',
+          personal_notes: ''
+        },
+        preferences: { ...appState.preferences }
+      };
+      if (!persistStateSnapshot(resetState, 'No se pudo reiniciar; tus datos actuales siguen intactos.')) return;
+      appState = resetState;
+      applyAppearance();
+      closeAppearancePanel(true);
+      renderCurrentView(true);
+      showToast('El devocional está listo para empezar de nuevo');
     }
 
     function toggleDayCompleted(dayNum) {
