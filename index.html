@@ -513,6 +513,7 @@
   </div>
 
   <script src="./maestro-content.js"></script>
+  <script src="./maestro-sermons.js"></script>
   <script>
     // ============================================================================
     // 1. BASE DE DATOS ÍNTEGRA DEL DEVOCIONAL (100 PÁGINAS DEL PDF)
@@ -1259,6 +1260,78 @@
       }).join('');
     }
 
+    function renderSermonCard(dayNum) {
+      const sermon = window.MAESTRO_SERMONS.find(item => item.day === dayNum);
+      if (!sermon) return '';
+
+      const safeUrl = escapeHtml(sermon.url);
+      const videoId = new URL(sermon.url).searchParams.get('v');
+      const hasEmbeddableVideo = /^[a-zA-Z0-9_-]{11}$/.test(videoId || '');
+      return `
+        <section class="mt-8 rounded-2xl border border-terracotta/25 bg-card/70 p-5 sm:p-6" aria-label="Prédica para profundizar">
+          <p class="mb-1 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">Material complementario</p>
+          <h2 class="mb-3 font-serif text-xl font-bold text-forest">Para profundizar</h2>
+          <p class="font-sans text-sm text-ink/75"><strong>Predicador:</strong> ${escapeHtml(sermon.preacher)}</p>
+          <h3 class="mt-1 font-serif text-base font-semibold leading-relaxed text-forest">${escapeHtml(sermon.title)}</h3>
+          <p class="mt-3 font-sans text-xs leading-relaxed text-ink/70">Requiere conexión a internet para reproducirse. Si YouTube no permite verlo incrustado, puedes abrirlo desde el enlace.</p>
+          ${hasEmbeddableVideo ? `
+            <button id="sermonPlayerToggle${dayNum}" type="button" onclick="toggleSermonPlayer(${dayNum})" aria-expanded="false" aria-controls="sermonPlayer${dayNum}" class="mt-4 inline-flex rounded-xl bg-terracotta px-4 py-3 font-sans text-sm font-semibold text-white transition-colors hover:brightness-90">
+              Reproducir en la app
+            </button>
+            <div id="sermonPlayer${dayNum}" class="relative mt-4 hidden aspect-video overflow-hidden rounded-xl bg-black"></div>
+          ` : ''}
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex rounded-xl bg-forest px-4 py-3 font-sans text-sm font-semibold text-paper transition-colors hover:brightness-90">
+            Abrir prédica en YouTube
+          </a>
+          <p class="mt-3 break-all font-sans text-xs text-ink/65">Enlace: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">${safeUrl}</a></p>
+        </section>
+      `;
+    }
+
+    function toggleSermonPlayer(dayNum) {
+      const sermon = window.MAESTRO_SERMONS.find(item => item.day === dayNum);
+      const player = document.getElementById(`sermonPlayer${dayNum}`);
+      const toggle = document.getElementById(`sermonPlayerToggle${dayNum}`);
+      if (!sermon || !player || !toggle) {
+        console.error('No se encontró el reproductor de la prédica para el día:', dayNum);
+        showToast('No se pudo preparar este reproductor');
+        return;
+      }
+
+      if (!player.classList.contains('hidden')) {
+        player.replaceChildren();
+        player.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = 'Reproducir en la app';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        showToast('Conéctate a internet para reproducir videos de YouTube');
+        return;
+      }
+
+      const videoId = new URL(sermon.url).searchParams.get('v');
+      if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+        console.error('El enlace de la prédica no contiene un ID de video válido:', dayNum);
+        showToast('No se pudo preparar este reproductor');
+        return;
+      }
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+      iframe.title = `${sermon.title} — ${sermon.preacher}`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      iframe.loading = 'lazy';
+      iframe.className = 'absolute inset-0 h-full w-full';
+      player.appendChild(iframe);
+      player.classList.remove('hidden');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.textContent = 'Cerrar reproductor';
+    }
+
     function renderUpdatedDayView(dayObj) {
       const isDone = appState.completedDays.includes(dayObj.day);
       const savedResponseId = dayObj.day === 1 ? 'day1_starting_point' : 'day16_final_reflection';
@@ -1432,6 +1505,7 @@
           ${comparisonHtml}
           ${prayerHtml}
           ${takeawayHtml}
+          ${renderSermonCard(dayObj.day)}
           <div class="mt-8 pt-6 border-t border-forest/10 flex flex-col sm:flex-row items-center justify-between gap-4">
             <button onclick="toggleDayCompleted(${dayObj.day})" class="w-full sm:w-auto px-5 py-3 rounded-2xl font-sans text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${isDone ? 'bg-sage text-forest' : 'bg-terracotta text-white hover:brightness-90 shadow-md'}">
               <span>${isDone ? `Día ${dayObj.day} Completado ✓` : `Marcar Día ${dayObj.day} como Leído`}</span>
