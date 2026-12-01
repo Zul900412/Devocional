@@ -250,7 +250,7 @@
         </button>
 
         <!-- Botón Compartir -->
-        <button onclick="shareDevotional()" title="Compartir Devocional" class="flex items-center gap-1.5 bg-forest/10 hover:bg-forest/20 text-forest font-sans text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-full transition-colors cursor-pointer">
+        <button onclick="openShareModal()" title="Compartir Devocional" aria-label="Compartir Devocional" class="flex items-center gap-1.5 bg-forest/10 hover:bg-forest/20 text-forest font-sans text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2 rounded-full transition-colors cursor-pointer">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
@@ -606,6 +606,29 @@
     </section>
   </div>
 
+  <div id="shareModal" class="no-print modal-backdrop fixed inset-0 z-[85] hidden items-center justify-center backdrop-blur-sm p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" aria-describedby="shareModalDescription" onclick="if(event.target === this) closeShareModal()">
+    <section class="bg-paper border-2 border-forest/15 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-5 sm:p-7 relative my-auto">
+      <button id="closeShareModalBtn" type="button" onclick="closeShareModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-card hover:bg-peach/40 text-forest flex items-center justify-center transition-colors" aria-label="Cerrar opciones para compartir">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <header class="mb-5 pr-12">
+        <span class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-terracotta">Invita a alguien</span>
+        <h2 id="shareModalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-1">Compartir Maestro</h2>
+        <p id="shareModalDescription" class="font-sans text-sm leading-relaxed text-ink/75 mt-2">Puedes copiar el enlace o compartir este mensaje por WhatsApp.</p>
+      </header>
+      <div id="shareMessagePreview" class="rounded-2xl border border-forest/10 bg-card p-4 font-sans text-sm leading-relaxed text-ink whitespace-pre-wrap break-words"></div>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <button type="button" onclick="copyAppUrl()" class="inline-flex items-center justify-center gap-2 rounded-xl border border-forest/20 bg-card px-4 py-3 font-sans text-sm font-semibold text-forest transition-colors hover:bg-peach/35">
+          Copiar enlace
+        </button>
+        <a id="shareWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 font-sans text-sm font-semibold text-paper transition-colors hover:brightness-90">
+          Compartir por WhatsApp
+        </a>
+      </div>
+      <p id="shareModalStatus" class="mt-3 min-h-5 font-sans text-xs leading-relaxed text-ink/70" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
   <script src="./maestro-content.js"></script>
   <script src="./maestro-scripture.js"></script>
   <script src="./maestro-sermons.js"></script>
@@ -614,6 +637,8 @@
     // 1. BASE DE DATOS ÍNTEGRA DEL DEVOCIONAL (100 PÁGINAS DEL PDF)
     // ============================================================================
     const FEEDBACK_WHATSAPP_NUMBER = '573114951646';
+    const APP_SHARE_URL = 'https://zul900412.github.io/Devocional/';
+    const APP_SHARE_MESSAGE = `Hola, ¿cómo estás? Te quería compartir un devocional de 16 días para conocer mejor a Jesús a través de la Biblia. En cada día vas a encontrar algunos versículos de la Biblia para leer, una reflexión y preguntas para pensar. También hay espacio para tomar notas y algunos recursos para seguir profundizando. La idea es que la Biblia tenga siempre la última palabra; los recursos son una ayuda para el estudio. Ojalá te guste. Aquí lo puedes ver: ${APP_SHARE_URL}`;
     const DEVOTIONAL_DATA = window.MAESTRO_CONTENT;
     DEVOTIONAL_DATA.closingSections = DEVOTIONAL_DATA.ending;
     const DAY_OPENING_QUOTES = {
@@ -840,32 +865,70 @@
       }
     }
 
-    function shareDevotional() {
-      const appUrl = 'https://zul900412.github.io/Devocional/';
-      const shareData = {
-        title: 'Maestro — Conociendo a Jesús',
-        text: 'Te comparto este devocional profundo de 16 días por Zulma Fuertes y Sebastián Aponte para conocer al Señor Jesús a través de las Escrituras:',
-        url: appUrl
-      };
-      if (navigator.share) {
-        navigator.share(shareData).catch(() => {});
-      } else {
-        copyLinkFallback(appUrl);
-      }
+    let shareReturnFocus = null;
+
+    function openShareModal() {
+      const modal = document.getElementById('shareModal');
+      document.getElementById('shareMessagePreview').textContent = APP_SHARE_MESSAGE;
+      document.getElementById('shareWhatsAppLink').href =
+        `https://wa.me/?text=${encodeURIComponent(APP_SHARE_MESSAGE)}`;
+      document.getElementById('shareModalStatus').textContent = '';
+      shareReturnFocus = document.activeElement;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      document.getElementById('closeShareModalBtn').focus();
     }
 
-    function copyLinkFallback(url) {
-      const tempInput = document.createElement('input');
-      tempInput.value = `${url} — Devocional "Conociendo a Jesús a través de las Escrituras (16 días)" por Zulma Fuertes y Sebastián Aponte`;
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      if (shareReturnFocus && shareReturnFocus.isConnected) shareReturnFocus.focus();
+      shareReturnFocus = null;
+    }
+
+    function copyTextFallback(text) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
       document.body.appendChild(tempInput);
       tempInput.select();
       try {
-        document.execCommand('copy');
-        showToast('Enlace e invitación copiados para compartir en WhatsApp ✓');
-      } catch (e) {
-        showToast('Listo para compartir');
+        return document.execCommand('copy');
+      } finally {
+        document.body.removeChild(tempInput);
       }
-      document.body.removeChild(tempInput);
+    }
+
+    async function copyAppUrl() {
+      const status = document.getElementById('shareModalStatus');
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(APP_SHARE_URL);
+          copied = true;
+        } catch (error) {
+          console.warn('El navegador no permitió usar el portapapeles seguro:', error);
+        }
+      }
+
+      if (!copied) {
+        try {
+          copied = copyTextFallback(APP_SHARE_URL);
+        } catch (error) {
+          console.error('No se pudo copiar el enlace:', error);
+        }
+      }
+
+      status.textContent = copied
+        ? 'Enlace copiado. Ya puedes pegarlo donde quieras.'
+        : `No se pudo copiar automáticamente. Puedes copiarlo manualmente: ${APP_SHARE_URL}`;
     }
 
     function showToast(msg) {
@@ -2113,7 +2176,7 @@
                 <span>${escapeHtml(dayObj.reading)}</span>
               </div>
               <button type="button" onclick="openScriptureModal(${dayObj.day})" class="inline-flex items-center gap-2 rounded-xl border border-forest/20 bg-card px-4 py-2 font-sans text-xs sm:text-sm font-bold text-forest transition-colors hover:bg-sage/30">
-                Leer texto NBLA
+                Abrir versículos
               </button>
             </div>
           </header>
@@ -2270,7 +2333,7 @@
               <span>${escapeHtml(dayObj.reading)}</span>
             </div>
             <button type="button" onclick="openScriptureModal(${dayObj.day})" class="mt-3 inline-flex items-center gap-2 rounded-xl border border-forest/20 bg-card px-4 py-2 font-sans text-xs sm:text-sm font-bold text-forest transition-colors hover:bg-sage/30">
-              Leer texto NBLA
+              Abrir versículos
             </button>
           </div>
 
@@ -2623,6 +2686,7 @@
           closeInstallHelpModal();
           closeScriptureModal();
           closeFeedbackModal();
+          closeShareModal();
           closeAppearancePanel(true);
           closePrintModal();
           return;
@@ -2633,7 +2697,8 @@
         const tocModal = document.getElementById('tocModal');
         const scriptureModal = document.getElementById('scriptureModal');
         const feedbackModal = document.getElementById('feedbackModal');
-        const modal = [feedbackModal, installModal, tocModal, scriptureModal].find(candidate =>
+        const shareModal = document.getElementById('shareModal');
+        const modal = [shareModal, feedbackModal, installModal, tocModal, scriptureModal].find(candidate =>
           candidate && !candidate.classList.contains('hidden')
         );
         if (!modal) return;
