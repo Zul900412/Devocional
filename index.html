@@ -634,32 +634,13 @@
   <script src="./maestro-sermons.js"></script>
   <script>
     // ============================================================================
-    // 1. BASE DE DATOS ÍNTEGRA DEL DEVOCIONAL (100 PÁGINAS DEL PDF)
+    // 1. BASE DE DATOS ÍNTEGRA DEL DEVOCIONAL (92 PÁGINAS DEL PDF)
     // ============================================================================
     const FEEDBACK_WHATSAPP_NUMBER = '573114951646';
     const APP_SHARE_URL = 'https://zul900412.github.io/Devocional/';
     const APP_SHARE_MESSAGE = `Quería compartirte un devocional de 16 días para conocer mejor a Jesús a través de la Biblia. En cada día vas a encontrar algunos versículos para leer, una reflexión y preguntas para pensar. También hay espacio para tus notas y algunos recursos por si quieres profundizar más. La Biblia es la que tiene la última palabra; los recursos son solo una ayuda. Ojalá te guste. Aquí puedes verlo: ${APP_SHARE_URL}`;
     const DEVOTIONAL_DATA = window.MAESTRO_CONTENT;
     DEVOTIONAL_DATA.closingSections = DEVOTIONAL_DATA.ending;
-    const DAY_OPENING_QUOTES = {
-      1: 'Jesucristo no comenzó a existir en Belén. Él es eterno.',
-      2: 'Jesús no dijo solamente que existía antes de Abraham. Se identificó con una expresión que revela su identidad divina.',
-      3: 'El Hijo eterno no se disfrazó de hombre: asumió nuestra humanidad.',
-      4: 'Jesús no vino a mejorar nuestra existencia terrenal. Vino a quitar nuestro pecado.',
-      5: 'No basta con saber lo que otros dicen de Jesús. Llega el momento de responder personalmente.',
-      6: 'Jesús nunca prometió a sus seguidores una vida sin dificultad. Les prometió su presencia, su paz y su victoria final.',
-      7: 'Jesús no condenó el trabajo ni la provisión, pero fue implacable con el corazón que confía en el dinero.',
-      8: 'Jesús sintió profundamente, pero jamás permitió que sus emociones ocuparan el lugar de la voluntad del Padre.',
-      9: 'La oración de Jesús no es un mecanismo para conseguir lo que queremos: es una relación con un Padre que sabe lo que necesitamos.',
-      10: 'Jesús advirtió que no todo el que habla en su nombre le pertenece. Por eso nos pide examinar lo que oímos.',
-      11: 'Jesús dijo que el mundo conocería a sus discípulos por el amor que se tuvieran entre sí.',
-      12: 'La resurrección de Jesús es el fundamento de nuestra fe y la razón de una esperanza que no termina en esta vida.',
-      13: 'Jesús no nos dejó la tarea de exhibir lo que ha hecho por nosotros. Nos dejó la tarea de anunciarlo a Él.',
-      14: 'El mismo Jesús que subió al cielo regresará, y nuestra manera de vivir hoy se entiende a la luz de ese día.',
-      15: 'Conocerlo de verdad nos lleva a tratarlo como Él es: el Hijo amado del Padre, el Señor y el Rey.',
-      16: 'El propósito de todo este recorrido no es saber más sobre Jesús, sino conocerlo y seguirlo.'
-    };
-
     // ============================================================================
     // 2. CONFIGURACIÓN PWA E INSTALACIÓN
     // ============================================================================
@@ -1816,11 +1797,11 @@
     }
 
     function renderSourceContent(content, dayNum = null) {
-      const headingLabels = /^(detente un momento|entra en (?:el texto|la escena)|escucha su voz|lo profundo de todo esto|examina tu corazón|oración|para llevar contigo hoy|para seguir en la palabra|lo que sigue|antes de cerrar|antes de empezar|antes de terminar|antes de repasar|quién es jesús|descubre quién es él|un rasgo de su carácter|en conclusión|para reflexionar|mi respuesta|tu punto de partida|responde por escrito|del «quién» a su llamado)$/i;
+      const headingLabels = /^(detente un momento|entra en (?:el texto|la escena)|escucha su voz|lo profundo de todo esto|examina tu corazón|oración|para llevar contigo hoy|para seguir en la palabra|lo que sigue|algo para pensar con calma|el que sabía todo del alcalde|antes de cerrar|antes de empezar|antes de terminar|antes de repasar|quién es jesús|descubre quién es él|un rasgo de su carácter|en conclusión|para reflexionar|mi respuesta|tu punto de partida|vuelve a tu punto de partida|responde por escrito|del «quién» a su llamado)$/i;
       return content.map(text => {
         const safeText = linkifyBibleReferences(text, dayNum);
         const isHeading = text.length <= 110 && (headingLabels.test(text) || (/[A-ZÁÉÍÓÚÜÑ]/.test(text) && text === text.toLocaleUpperCase('es')));
-        const inlineHeading = text.match(/^(Oración|Mañana:|En conclusión)\s+(.+)$/i);
+        const inlineHeading = text.match(/^(Oración|Mañana:|En conclusión|La invitación|Más que información|Algo para pensar con calma|Lo que sigue|Tu respuesta por escrito:)\.?\s+(.+)$/i);
         if (inlineHeading) {
           return `<h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-7 mb-3">${escapeHtml(inlineHeading[1])}</h2><p class="font-serif text-base sm:text-reading leading-[1.8] text-ink mb-4">${linkifyBibleReferences(inlineHeading[2], dayNum)}</p>`;
         }
@@ -2012,20 +1993,27 @@
       const savedResponseId = dayObj.day === 1 ? 'day1_starting_point' : 'day16_final_reflection';
       const savedResponseLabel = dayObj.day === 1 ? 'Tu punto de partida' : 'Tu reflexión al terminar';
       const content = dayObj.content;
-      const openingQuote = DAY_OPENING_QUOTES[dayObj.day];
-      const reflectionIndex = content.findIndex(text => /^Examina tu corazón$/i.test(text.trim()));
+      const reflectionIndex = content.findIndex(text => /^(?:Para pensar|Examina tu corazón)$/i.test(text.trim()));
       const prayerIndex = content.findIndex(text => /^Oración(?:\s|$)/i.test(text.trim()));
       const takeawayIndex = content.findIndex(text => /^Para llevar contigo hoy$/i.test(text.trim()));
-      const introEnd = reflectionIndex >= 0 ? reflectionIndex : Math.min(
-        prayerIndex >= 0 ? prayerIndex : content.length,
-        takeawayIndex >= 0 ? takeawayIndex : content.length
+      const furtherReadingIndex = content.findIndex(text => /^PARA SEGUIR EN LA PALABRA\s*:?\s*/i.test(text.trim()));
+      const tomorrowIndex = content.findIndex(text => /^Mañana(?:,\s*Día\s+\d+)?\s*:/i.test(text.trim()));
+      const transitionIndex = content.findIndex(text => /^Hasta aquí contemplamos\b/i.test(text.trim()));
+      const nextSectionIndex = (index, candidates) => candidates
+        .filter(candidate => candidate > index)
+        .reduce((nextIndex, candidate) => Math.min(nextIndex, candidate), content.length);
+      const introEnd = Math.min(
+        ...[reflectionIndex, prayerIndex, takeawayIndex].filter(index => index >= 0),
+        content.length
       );
-      const reflectionEnd = prayerIndex >= 0 ? prayerIndex : content.length;
+      const reflectionEnd = reflectionIndex >= 0
+        ? nextSectionIndex(reflectionIndex, [prayerIndex, takeawayIndex, furtherReadingIndex, tomorrowIndex])
+        : content.length;
       const reflectionItems = reflectionIndex >= 0
         ? content.slice(reflectionIndex + 1, reflectionEnd)
         : [];
       const additionalSectionIndex = reflectionItems.findIndex(text =>
-        /^(tu punto de partida|responde por escrito|del «quién» a su llamado)$/i.test(text.trim())
+        /^(tu punto de partida|responde por escrito|tu respuesta por escrito|vuelve a tu punto de partida|del «quién» a su llamado)\b/i.test(text.trim())
       );
       const questionItems = additionalSectionIndex >= 0
         ? reflectionItems.slice(0, additionalSectionIndex)
@@ -2037,32 +2025,14 @@
       const questions = [];
       let currentQuestion = '';
       let pendingNumber = '';
-      const orderedQuestionItems = [];
-      for (let index = 0; index < questionItems.length; index++) {
-        const text = questionItems[index].trim();
-        const trailingNumberedFragment = text.match(/^(\d+)[.)]\s+(.+)$/);
-        const nextText = questionItems[index + 1] ? questionItems[index + 1].trim() : '';
-        if (
-          trailingNumberedFragment &&
-          !trailingNumberedFragment[2].startsWith('¿') &&
-          trailingNumberedFragment[2].endsWith('?') &&
-          nextText &&
-          !/^\d+[.)]?$/.test(nextText) &&
-          !nextText.endsWith('?')
-        ) {
-          orderedQuestionItems.push(`${trailingNumberedFragment[1]}. ${nextText} ${trailingNumberedFragment[2]}`);
-          index++;
-        } else {
-          orderedQuestionItems.push(text);
-        }
-      }
 
       const flushQuestion = () => {
         if (currentQuestion) questions.push(currentQuestion.trim());
         currentQuestion = '';
       };
 
-      orderedQuestionItems.forEach(text => {
+      questionItems.forEach(item => {
+        const text = item.trim();
         if (/^\d+[.)]?$/.test(text)) {
           flushQuestion();
           pendingNumber = text.replace(/[.)]/g, '');
@@ -2080,7 +2050,7 @@
           pendingNumber = '';
           return;
         }
-        if (currentQuestion && text.startsWith('¿')) flushQuestion();
+        if (currentQuestion && (text.startsWith('¿') || /\?\s*\d*\.?$/.test(currentQuestion))) flushQuestion();
         currentQuestion = currentQuestion ? `${currentQuestion} ${text}` : text;
       });
       flushQuestion();
@@ -2094,7 +2064,7 @@
             ${questions.map((question, index) => `
               <li class="flex items-start gap-3">
                 <span class="w-7 h-7 rounded-full ${index % 2 === 0 ? 'bg-terracotta text-white' : 'bg-forest text-paper'} font-sans text-sm font-bold flex items-center justify-center shrink-0">${index + 1}</span>
-                <span class="font-serif text-base sm:text-reading leading-relaxed text-ink pt-0.5">${linkifyBibleReferences(question.replace(/^\d+[.)]\s*/, ''), dayObj.day)}</span>
+                <span class="font-serif text-base sm:text-reading leading-relaxed text-ink pt-0.5">${linkifyBibleReferences(question.replace(/^\d+[.)]\s*/, '').replace(/\s+\d+$/, ''), dayObj.day)}</span>
               </li>
             `).join('')}
           </ol>
@@ -2114,12 +2084,12 @@
           <p class="font-serif italic text-ink">«${escapeHtml(startingPoint)}»</p>
         </div>
       ` : '';
+      const prayerEnd = prayerIndex >= 0
+        ? nextSectionIndex(prayerIndex, [takeawayIndex, furtherReadingIndex, tomorrowIndex])
+        : content.length;
       const prayerParts = prayerIndex >= 0
-        ? content.slice(prayerIndex, takeawayIndex >= 0 ? takeawayIndex : content.length)
+        ? content.slice(prayerIndex + 1, prayerEnd)
         : [];
-      if (prayerParts.length) {
-        prayerParts[0] = prayerParts[0].replace(/^Oración\s*/i, '').trim();
-      }
       const prayerHtml = prayerParts.some(part => part.trim()) ? `
         <section class="mt-7 bg-sage/15 border border-forest/15 rounded-3xl p-5 sm:p-6">
           <h2 class="font-serif text-xl font-bold text-forest mb-2">Oración</h2>
@@ -2127,37 +2097,36 @@
         </section>
       ` : '';
 
-      const takeawayText = takeawayIndex >= 0
-        ? content.slice(takeawayIndex + 1).join(' ').replace(/\s+/g, ' ').trim()
+      const takeawayEnd = takeawayIndex >= 0
+        ? nextSectionIndex(takeawayIndex, [reflectionIndex, prayerIndex, furtherReadingIndex, tomorrowIndex])
+        : content.length;
+      const takeawayMessage = takeawayIndex >= 0
+        ? content.slice(takeawayIndex + 1, takeawayEnd).join(' ').replace(/\s+/g, ' ').trim()
         : '';
-      const readingMarker = takeawayText.match(/PARA SEGUIR EN LA PALABRA:\s*/i);
-      let takeawayMessage = readingMarker
-        ? takeawayText.slice(0, readingMarker.index).trim()
-        : takeawayText;
-      let readingAndTomorrow = readingMarker
-        ? takeawayText.slice(readingMarker.index + readingMarker[0].length).trim()
+      const furtherReadingEnd = furtherReadingIndex >= 0
+        ? nextSectionIndex(furtherReadingIndex, [transitionIndex, tomorrowIndex])
+        : content.length;
+      const furtherReading = furtherReadingIndex >= 0
+        ? [
+          content[furtherReadingIndex].replace(/^PARA SEGUIR EN LA PALABRA\s*:?\s*/i, '').trim(),
+          ...content.slice(furtherReadingIndex + 1, furtherReadingEnd)
+        ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
         : '';
-      const tomorrowMarker = readingAndTomorrow.match(/Mañana:\s*/i);
-      let furtherReading = tomorrowMarker
-        ? readingAndTomorrow.slice(0, tomorrowMarker.index).trim()
-        : readingAndTomorrow;
-      const tomorrow = tomorrowMarker
-        ? readingAndTomorrow.slice(tomorrowMarker.index + tomorrowMarker[0].length).trim()
+      const closingMessage = transitionIndex >= 0 ? content[transitionIndex].trim() : '';
+      const tomorrow = tomorrowIndex >= 0
+        ? content[tomorrowIndex]
+          .replace(/^Mañana,\s*(Día\s+\d+)\s*:\s*/i, '$1: ')
+          .replace(/^Mañana:\s*/i, '')
+          .trim()
         : '';
-      let closingMessage = '';
-      const closingStart = furtherReading.indexOf('Este recorrido termina aquí');
-      if (closingStart >= 0) {
-        closingMessage = furtherReading.slice(closingStart).trim();
-        furtherReading = furtherReading.slice(0, closingStart).trim();
-      }
       const takeawayHtml = takeawayIndex >= 0 ? `
         <section class="mt-7 bg-forest text-paper rounded-3xl p-5 sm:p-7 shadow-md">
           <h2 class="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-peach mb-2">Para llevar contigo hoy</h2>
           <p class="font-serif text-base sm:text-reading font-semibold leading-relaxed mb-4">${linkifyBibleReferences(takeawayMessage, dayObj.day)}</p>
-          ${closingMessage ? `<p class="font-serif text-sm sm:text-base leading-relaxed mb-4">${escapeHtml(closingMessage)}</p>` : ''}
-          ${furtherReading || tomorrow ? `
+          ${furtherReading || closingMessage || tomorrow ? `
             <div class="pt-3 border-t border-white/20 space-y-2 text-xs sm:text-sm">
               ${furtherReading ? `<p class="font-sans leading-relaxed"><strong class="text-peach uppercase tracking-wide">Para seguir en la Palabra:</strong> <span class="text-paper/90">${linkifyBibleReferences(furtherReading, dayObj.day)}</span></p>` : ''}
+              ${closingMessage ? `<p class="font-serif italic leading-relaxed text-paper/90">${escapeHtml(closingMessage)}</p>` : ''}
               ${tomorrow ? `<p class="font-sans leading-relaxed"><strong class="text-peach uppercase tracking-wide">Mañana:</strong> <span class="text-paper/90">${escapeHtml(tomorrow)}</span></p>` : ''}
             </div>
           ` : ''}
@@ -2169,7 +2138,7 @@
           ${renderDayHeaderBadge(dayObj.day)}
           <header class="mb-6">
             <h1 class="font-serif text-2xl sm:text-4xl font-bold text-forest leading-tight mb-3">${escapeHtml(dayObj.title)}</h1>
-            ${dayObj.subtitle && dayObj.subtitle.trim() !== openingQuote ? `<p class="font-serif italic text-base sm:text-lg text-ink/85 leading-relaxed mb-4">${linkifyBibleReferences(dayObj.subtitle, dayObj.day)}</p>` : ''}
+            ${dayObj.subtitle ? `<p class="font-serif italic text-base sm:text-lg text-ink/85 leading-relaxed mb-4">${linkifyBibleReferences(dayObj.subtitle, dayObj.day)}</p>` : ''}
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-paper font-sans text-xs sm:text-sm font-bold tracking-wide">
                 <span class="text-peach">LECTURA:</span>
@@ -2180,16 +2149,13 @@
               </button>
             </div>
           </header>
-          <blockquote class="my-6 pl-4 sm:pl-5 py-3 pr-4 border-l-4 border-terracotta bg-card/75 rounded-r-2xl font-serif italic font-medium text-base sm:text-reading leading-relaxed text-forest">
-            ${linkifyBibleReferences(openingQuote, dayObj.day)}
-          </blockquote>
           <div class="border-t border-forest/10 pt-2">${renderSourceContent(content.slice(0, introEnd), dayObj.day)}</div>
+          ${takeawayHtml}
           ${questionsHtml}
           ${additionalItems.length ? `<div class="mt-6">${renderSourceContent(additionalItems, dayObj.day)}</div>` : ''}
           ${responseHtml}
           ${comparisonHtml}
           ${prayerHtml}
-          ${takeawayHtml}
           ${renderDayNotes(dayObj.day)}
           ${renderSermonCard(dayObj.day)}
           <div class="mt-8 pt-6 border-t border-forest/10 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -2405,6 +2371,16 @@
 
       for (let index = 0; index < content.length; index++) {
         let text = content[index].trim();
+        const falseChristHeading = text.match(/^(El peligro de un «falso Cristo»)\.\s+(.+)$/i);
+        if (falseChristHeading) {
+          html += `
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-8 mb-3">
+              <span class="examina-underline">${escapeHtml(falseChristHeading[1])}</span>
+            </h2>
+          `;
+          html += renderSourceContent([falseChristHeading[2]]);
+          continue;
+        }
         if (/^(¿Qué significa realmente|¿Cómo identificar a un)/i.test(text) || /^En conclusión$/i.test(text)) {
           html += `
             <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-8 mb-3">
@@ -2444,7 +2420,7 @@
     function renderClosingView() {
       const section = DEVOTIONAL_DATA.closingSections.closing;
       const [intro, ...content] = getEndingContent(section);
-      const headingPattern = /^(Mira cómo (?:mira|toca|llora|restaura|perdona)|Mira su corazón y su plan|Y hoy, todavía, llama)$/i;
+      const headingPattern = /^(Mira cómo (?:ve|toca|llora|restaura|perdona)\.?|Mira su corazón y su plan\.?|Y hoy, todavía, llama\.?)$/i;
       const moments = [];
       let currentMoment = null;
 
@@ -2479,6 +2455,7 @@
       const section = DEVOTIONAL_DATA.closingSections.questionnaire;
       const [intro, ...content] = getEndingContent(section);
       const categoryPattern = /\(Días \d+(?:(?: a | y )\d+)?\)$/i;
+      const finalQuestionnaireCategoryPattern = /^(Quién es Jesús|Lo que nos pide|Su victoria y su llamado|Conocerlo de verdad)$/i;
       const html = content.map(text => {
         const questionMatch = text.match(/^(\d+)\.\s+(.+)$/);
         if (questionMatch) {
@@ -2507,7 +2484,7 @@
         if (text === 'Antes de empezar') {
           return `<h2 class="font-serif text-xl font-bold text-forest mt-5 mb-2">${escapeHtml(text)}</h2>`;
         }
-        if (categoryPattern.test(text) || /^(Para reflexionar:|Cristo, el más hermoso$|Mi respuesta$)/i.test(text)) {
+        if (categoryPattern.test(text) || finalQuestionnaireCategoryPattern.test(text) || /^(Para reflexionar:|Cristo, el más hermoso$|Mi respuesta$)/i.test(text)) {
           return `
             <h2 class="questionnaire-group-heading font-serif text-lg sm:text-xl font-bold text-forest mt-8 mb-3 pb-2 border-b border-forest/15">
               <span class="examina-underline">${escapeHtml(text)}</span>
