@@ -1728,7 +1728,7 @@
       .map(book => book.replace(/ /g, '\\s+'))
       .join('|');
     const BIBLE_REFERENCE_PATTERN = new RegExp(
-      `(^|[^\\p{L}\\p{N}])((?:${BIBLE_BOOK_PATTERN})\\s+\\d{1,3}:\\d{1,3}(?:[-–]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:[-–]\\s*\\d{1,3})?)*)`,
+      `(^|[^\\p{L}\\p{N}])((?:${BIBLE_BOOK_PATTERN})\\s+\\d{1,3}(?::\\d{1,3}(?:[-–]\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:[-–]\\s*\\d{1,3})?)*)?)`,
       'giu'
     );
     const primaryVerseReferenceCache = new Map();
@@ -1796,26 +1796,165 @@
       return html + escapeHtml(text.slice(lastIndex));
     }
 
+    const PDF_INLINE_HIGHLIGHTS = {
+      1: [
+        '¿quién era Jesús antes de Belén?',
+        'Jesús no necesita que creamos en Él para ser',
+        'Dios, ni nuestras necesidades para tener un propósito.',
+        'Estaba desde siempre.',
+        'Estaba con Dios.',
+        'Era Dios.'
+      ],
+      2: [
+        '«yo soy»',
+        'Y entonces, piedras.',
+        'Una frase con eco.',
+        'Algo hermoso de Jesús.',
+        'Y aquí nos toca a nosotros.'
+      ],
+      3: [
+        'Aquel por quien fueron hechas todas las cosas entró en su propia creación.',
+        'Su humanidad fue real.',
+        'para destruir con su muerte a quien tenía el poder de la muerte y liberar a quienes vivían esclavizados por el miedo a morir.'
+      ],
+      4: [
+        'Tres imágenes que convergen en Jesús:',
+        'Abraham e Isaac (Génesis 22).',
+        '«El Cordero de Dios»:',
+        '«Que quita el pecado»:',
+        '«Del mundo»:',
+        'voluntariamente',
+        'reconciliación.',
+        'La Pascua (Éxodo 12).',
+        'El Siervo sufriente (Isaías 53).'
+      ],
+      7: ['¿Cómo vivió Jesús?', '¿Y 2 Corintios 8:9?', 'Dos iglesias, dos sorpresas.', 'Una advertencia equilibrada.'],
+      8: ['Jesús sintió.', 'Pero no se dejó gobernar por ellas.', 'El corazón no es una brújula confiable.'],
+      9: ['Primero, lo que la oración no es.', 'Luego, el modelo.', '¿Significa que no debemos pedir?', 'Cuando la respuesta no es la que esperamos.'],
+      11: ['¿Quién es mi familia?', 'El que se detuvo en el camino.', 'Amor con hechos.'],
+      13: ['La fe viene por el oír.', '¿Y mi testimonio personal?', 'Una tarea para todos.'],
+      14: ['Vendrá como Rey y como Juez.', '¿Por qué tarda?'],
+      15: ['Cómo lo trataron quienes lo conocieron.', 'Lo que a veces olvidamos.'],
+      16: [
+        '¿Estás conociendo en verdad a Jesús?',
+        'Lee los Evangelios,',
+        'Habla con Dios',
+        'Examina lo que escuchas',
+        'Camina con otros creyentes',
+        'Adora con música que exalte a Dios,',
+        'Habla de Él.'
+      ]
+    };
+
+    function renderHighlightedText(text, dayNum) {
+      const phrases = PDF_INLINE_HIGHLIGHTS[dayNum] || [];
+      const matches = [];
+      phrases.forEach(phrase => {
+        let start = text.indexOf(phrase);
+        while (start >= 0) {
+          matches.push({ start, end: start + phrase.length });
+          start = text.indexOf(phrase, start + phrase.length);
+        }
+      });
+      matches.sort((a, b) => a.start - b.start || b.end - a.end);
+
+      let html = '';
+      let cursor = 0;
+      matches.forEach(match => {
+        if (match.start < cursor) return;
+        html += linkifyBibleReferences(text.slice(cursor, match.start), dayNum);
+        html += `<strong class="font-bold text-forest underline decoration-peach decoration-2 underline-offset-2">${linkifyBibleReferences(text.slice(match.start, match.end), dayNum)}</strong>`;
+        cursor = match.end;
+      });
+      return html + linkifyBibleReferences(text.slice(cursor), dayNum);
+    }
+
     function renderSourceContent(content, dayNum = null) {
       const headingLabels = /^(detente un momento|entra en (?:el texto|la escena)|escucha su voz|lo profundo de todo esto|examina tu corazón|oración|para llevar contigo hoy|para seguir en la palabra|lo que sigue|algo para pensar con calma|el que sabía todo del alcalde|antes de cerrar|antes de empezar|antes de terminar|antes de repasar|quién es jesús|descubre quién es él|un rasgo de su carácter|en conclusión|para reflexionar|mi respuesta|tu punto de partida|vuelve a tu punto de partida|responde por escrito|del «quién» a su llamado)$/i;
-      return content.map(text => {
-        const safeText = linkifyBibleReferences(text, dayNum);
-        const isHeading = text.length <= 110 && (headingLabels.test(text) || (/[A-ZÁÉÍÓÚÜÑ]/.test(text) && text === text.toLocaleUpperCase('es')));
-        const inlineHeading = text.match(/^(Oración|Mañana:|En conclusión|La invitación|Más que información|Algo para pensar con calma|Lo que sigue|Tu respuesta por escrito:)\.?\s+(.+)$/i);
+      const inlineHeadingPattern = /^(Oración|Mañana:|En conclusión|La invitación|Más que información|Algo para pensar con calma|Lo que sigue|Tu respuesta por escrito:)\.?\s+(.+)$/i;
+      const storyTitles = new Set([
+        'La casa y el arquitecto',
+        'El reloj detenido',
+        'El pozo',
+        'El juez y su amigo',
+        'El mapa recortado',
+        'Los dos guías',
+        'El cuaderno del vecino',
+        'El imán y la brújula',
+        'Los dos hijos y el pan',
+        'El cajero y el billete verdadero',
+        'La brasa que se apartó',
+        'La sala de espera',
+        'El sobre sin abrir',
+        'La lámpara en la ventana',
+        'El amigo del rey',
+        'El que sabía todo del alcalde'
+      ]);
+      const isHeading = text => text.length <= 110 && (
+        headingLabels.test(text) ||
+        text === 'Para pensar' ||
+        (/[A-ZÁÉÍÓÚÜÑ]/.test(text) && text === text.toLocaleUpperCase('es'))
+      );
+      const isSectionStart = text => {
+        const trimmed = text.trim();
+        return isHeading(trimmed) ||
+          storyTitles.has(trimmed) ||
+          inlineHeadingPattern.test(trimmed) ||
+          /^PARA SEGUIR EN LA PALABRA:/i.test(trimmed);
+      };
+      const renderItem = text => {
+        const safeText = renderHighlightedText(text, dayNum);
+        const inlineHeading = text.match(inlineHeadingPattern);
         if (inlineHeading) {
-          return `<h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-7 mb-3">${escapeHtml(inlineHeading[1])}</h2><p class="font-serif text-base sm:text-reading leading-[1.8] text-ink mb-4">${linkifyBibleReferences(inlineHeading[2], dayNum)}</p>`;
+          return `<h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-7 mb-3"><span class="examina-underline">${escapeHtml(inlineHeading[1])}</span></h2><p class="font-serif text-base sm:text-reading leading-[1.8] text-ink mb-4">${renderHighlightedText(inlineHeading[2], dayNum)}</p>`;
         }
         if (/^PARA SEGUIR EN LA PALABRA:/i.test(text)) {
-          return `<p class="font-sans text-sm leading-relaxed text-forest mb-4"><strong class="uppercase tracking-wider">Para seguir en la Palabra:</strong> ${linkifyBibleReferences(text.replace(/^PARA SEGUIR EN LA PALABRA:\s*/i, ''), dayNum)}</p>`;
+          return `<p class="font-sans text-sm leading-relaxed text-forest mb-4"><strong class="uppercase tracking-wider">Para seguir en la Palabra:</strong> ${renderHighlightedText(text.replace(/^PARA SEGUIR EN LA PALABRA:\s*/i, ''), dayNum)}</p>`;
         }
-        if (isHeading) {
-          return `<h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-7 mb-3">${safeText}</h2>`;
+        if (isHeading(text.trim())) {
+          return `<h2 class="font-serif text-xl sm:text-2xl font-bold text-forest mt-7 mb-3"><span class="examina-underline">${safeText}</span></h2>`;
         }
         if (/^[«“"]/.test(text)) {
-          return `<blockquote class="my-4 pl-4 sm:pl-5 py-3 pr-4 border-l-4 border-terracotta bg-card/75 rounded-r-2xl font-serif italic text-base sm:text-reading leading-relaxed text-forest">${safeText}</blockquote>`;
+          return `<blockquote class="my-4 border border-terracotta/15 border-l-4 border-l-terracotta bg-card rounded-r-2xl px-4 sm:px-5 py-4 shadow-sm font-serif italic text-base sm:text-reading leading-relaxed text-forest">${safeText}</blockquote>`;
         }
         return `<p class="font-serif text-base sm:text-reading leading-[1.8] text-ink mb-4">${safeText}</p>`;
-      }).join('');
+      };
+
+      const splitChapterReference = new RegExp(`\\(\\s*(?:${BIBLE_BOOK_PATTERN})\\s*$`, 'iu');
+      const sourceItems = [];
+      content.forEach(text => {
+        const previous = sourceItems[sourceItems.length - 1];
+        if (previous && splitChapterReference.test(previous) && /^\s*\d{1,3}\s*\)/.test(text)) {
+          sourceItems[sourceItems.length - 1] = `${previous} ${text.trim()}`;
+        } else {
+          sourceItems.push(text);
+        }
+      });
+
+      let html = '';
+      for (let index = 0; index < sourceItems.length; index++) {
+        const text = sourceItems[index];
+        const title = text.trim();
+        if (!storyTitles.has(title)) {
+          html += renderItem(text);
+          continue;
+        }
+
+        let end = index + 1;
+        while (end < sourceItems.length && !isSectionStart(sourceItems[end])) end++;
+        const story = sourceItems.slice(index + 1, end).map(renderItem).join('');
+        html += `
+          <section class="mt-7">
+            <h2 class="mb-3 flex items-center gap-2 font-serif text-lg sm:text-xl font-bold text-forest">
+              <span aria-hidden="true" class="text-terracotta">↗</span>
+              <span class="examina-underline">${escapeHtml(title)}</span>
+            </h2>
+            <div class="space-y-1 rounded-2xl border border-dashed border-terracotta/40 bg-card/80 p-4 sm:p-5 shadow-sm">${story}</div>
+          </section>
+        `;
+        index = end - 1;
+      }
+      return html;
     }
 
     function renderSermonCard(dayNum) {
@@ -2138,7 +2277,7 @@
           ${renderDayHeaderBadge(dayObj.day)}
           <header class="mb-6">
             <h1 class="font-serif text-2xl sm:text-4xl font-bold text-forest leading-tight mb-3">${escapeHtml(dayObj.title)}</h1>
-            ${dayObj.subtitle ? `<p class="font-serif italic text-base sm:text-lg text-ink/85 leading-relaxed mb-4">${linkifyBibleReferences(dayObj.subtitle, dayObj.day)}</p>` : ''}
+            ${dayObj.subtitle ? `<p class="border-l-4 border-peach pl-4 font-serif text-base sm:text-lg font-semibold text-forest/90 leading-relaxed mb-4">${linkifyBibleReferences(dayObj.subtitle, dayObj.day)}</p>` : ''}
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest text-paper font-sans text-xs sm:text-sm font-bold tracking-wide">
                 <span class="text-peach">LECTURA:</span>
