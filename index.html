@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Maestro — Conociendo a Jesús</title>
-  <meta name="description" content="Devocional profundo de 16 días para conocer a Jesús a través de las Escrituras. Por Zulma Fuertes y Sebastián Aponte." />
+  <title>Maestro — Conociendo a JESÚS</title>
+  <meta name="description" content="Devocional profundo de 16 días para conocer a JESÚS a través de las Escrituras. Por Zulma Fuertes y Sebastián Aponte." />
   <meta name="theme-color" content="#18362B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -355,7 +355,7 @@
       <div class="border-b border-forest/10 pb-4 mb-5 pr-10">
         <p class="font-sans text-xs font-bold uppercase tracking-widest text-terracotta mb-1">Impresión · Carta y media carta</p>
         <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mb-2">Descargar Devocional en PDF</h2>
-        <p class="font-sans text-sm text-ink/70">Imprime tu ejemplar de <strong>Maestro: Conociendo a Jesús a través de las Escrituras</strong> en casa o en litografía.</p>
+        <p class="font-sans text-sm text-ink/70">Imprime tu ejemplar de <strong>Maestro: Conociendo a JESÚS a través de las Escrituras</strong> en casa o en litografía.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
@@ -638,7 +638,7 @@
     // ============================================================================
     const FEEDBACK_WHATSAPP_NUMBER = '573114951646';
     const APP_SHARE_URL = 'https://zul900412.github.io/Devocional/';
-    const APP_SHARE_MESSAGE = `Quería compartirte un devocional de 16 días para conocer mejor a Jesús a través de la Biblia. En cada día vas a encontrar algunos versículos para leer, una reflexión y preguntas para pensar. También hay espacio para tus notas y algunos recursos por si quieres profundizar más. La Biblia es la que tiene la última palabra; los recursos son solo una ayuda. Ojalá te guste. Aquí puedes verlo: ${APP_SHARE_URL}`;
+    const APP_SHARE_MESSAGE = `Quería compartirte un devocional de 16 días para conocer mejor a JESÚS a través de la Biblia. En cada día vas a encontrar algunos versículos para leer, una reflexión y preguntas para pensar. También hay espacio para tus notas y algunos recursos por si quieres profundizar más. La Biblia es la que tiene la última palabra; los recursos son solo una ayuda. Ojalá te guste. Aquí puedes verlo: ${APP_SHARE_URL}`;
     const DEVOTIONAL_DATA = window.MAESTRO_CONTENT;
     DEVOTIONAL_DATA.closingSections = DEVOTIONAL_DATA.ending;
     // ============================================================================
@@ -1207,7 +1207,7 @@
         showToast(`Día ${dayNum} marcado como pendiente`);
       } else {
         appState.completedDays.push(dayNum);
-        showToast(`¡Día ${dayNum} completado! Gloria a Dios`);
+        showToast(`¡Día ${dayNum} completado! Gloria a DIOS`);
       }
       saveState();
       renderCurrentView(false);
@@ -1586,7 +1586,7 @@
             </div>
 
             <h1 class="font-serif text-3xl sm:text-5xl font-bold text-forest leading-tight mb-3">
-              Conociendo a Jesús
+              Conociendo a JESÚS
             </h1>
             <p class="font-serif italic text-xl sm:text-2xl text-terracotta mb-6">
               a través de las Escrituras
@@ -1679,7 +1679,7 @@
               </button>
               <button onclick="selectIndexDestination('closing')" class="p-3 rounded-xl bg-card hover:bg-peach/35 border border-forest/10 text-left transition-colors cursor-pointer">
                 <span class="block font-sans text-[11px] font-bold uppercase tracking-wider text-terracotta">Para cerrar</span>
-                <span class="font-serif font-bold text-base text-forest">Cristo, el más hermoso</span>
+                <span class="font-serif font-bold text-base text-forest">CRISTO, el más hermoso</span>
               </button>
               <button onclick="selectIndexDestination('questionnaire')" class="p-3 rounded-xl bg-card hover:bg-peach/35 border border-forest/10 text-left transition-colors cursor-pointer">
                 <span class="block font-sans text-[11px] font-bold uppercase tracking-wider text-terracotta">Para repasar</span>
@@ -1849,11 +1849,13 @@
     function renderHighlightedText(text, dayNum) {
       const phrases = PDF_INLINE_HIGHLIGHTS[dayNum] || [];
       const matches = [];
+      const normalizedText = text.toLocaleLowerCase('es');
       phrases.forEach(phrase => {
-        let start = text.indexOf(phrase);
+        const normalizedPhrase = phrase.toLocaleLowerCase('es');
+        let start = normalizedText.indexOf(normalizedPhrase);
         while (start >= 0) {
           matches.push({ start, end: start + phrase.length });
-          start = text.indexOf(phrase, start + phrase.length);
+          start = normalizedText.indexOf(normalizedPhrase, start + normalizedPhrase.length);
         }
       });
       matches.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -2018,7 +2020,7 @@
           <p class="mb-1 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">Recurso para estudiar</p>
           <h2 class="font-serif text-xl font-bold text-forest">Prédica recomendada</h2>
           <p class="mt-2 font-serif text-sm leading-relaxed text-ink/75">${escapeHtml(recommendation.description)}</p>
-          <p class="mt-3 rounded-xl border border-forest/10 bg-sage/15 p-3 font-sans text-xs leading-relaxed text-forest">Esta prédica es una ayuda para el estudio, no la autoridad final. Examina lo que se enseña a la luz de las Escrituras; la Palabra de Dios es la autoridad final (${linkifyBibleReferences('Hechos 17:11')}).</p>
+          <p class="mt-3 rounded-xl border border-forest/10 bg-sage/15 p-3 font-sans text-xs leading-relaxed text-forest">Esta prédica es una ayuda para el estudio, no la autoridad final. Examina lo que se enseña a la luz de las Escrituras; la Palabra de DIOS es la autoridad final (${linkifyBibleReferences('Hechos 17:11')}).</p>
           ${videoId ? `
             <div id="featuredSermonPlayer" class="relative mt-4 hidden aspect-video overflow-hidden rounded-xl bg-black"></div>
             <button id="featuredSermonPlayerToggle" type="button" onclick="toggleFeaturedSermonPlayer()" aria-expanded="false" aria-controls="featuredSermonPlayer" class="mt-4 inline-flex rounded-xl bg-terracotta px-4 py-3 font-sans text-sm font-semibold text-white transition-colors hover:brightness-90">
@@ -2408,13 +2410,13 @@
             <h3 class="font-serif text-xl font-bold text-forest mt-1 mb-2">¿Recuerdas lo que escribiste el primer día?</h3>
             ${day1Text.trim()
               ? `<div class="bg-card rounded-2xl p-4 border border-forest/15 font-serif italic text-base text-forest leading-relaxed mb-4">«${day1Text.replace(/</g, '&lt;')}»</div>`
-              : `<p class="font-serif italic text-sm text-ink/75 mb-4">Aún no escribiste tu punto de partida en el Día 1. Puedes escribir hoy quién es Jesús para ti después de este recorrido:</p>`
+              : `<p class="font-serif italic text-sm text-ink/75 mb-4">Aún no escribiste tu punto de partida en el Día 1. Puedes escribir hoy quién es JESÚS para ti después de este recorrido:</p>`
             }
             <label class="block font-sans text-xs font-bold uppercase tracking-wider text-forest mb-2">Tu respuesta hoy (Día 16):</label>
             <textarea
               rows="4"
               oninput="saveResponse('day16_final_reflection', this.value)"
-              placeholder="Escribe quién es Jesús para ti hoy al culminar estos 16 días..."
+              placeholder="Escribe quién es JESÚS para ti hoy al culminar estos 16 días..."
               class="w-full lined-textarea bg-white border border-forest/20 rounded-2xl px-4 font-serif text-base text-forest focus:outline-none focus:border-terracotta"
             >${appState.responses.day16_final_reflection || ''}</textarea>
           </div>
@@ -2652,7 +2654,7 @@
           <header class="pb-5 border-b border-forest/15">
             <div class="flex items-center justify-between gap-3 mb-4">
               <span class="font-sans text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-terracotta">${escapeHtml(section.kicker)}</span>
-              <span class="font-sans text-[10px] font-semibold uppercase tracking-widest text-forest/55">Maestro · Conociendo a Jesús</span>
+              <span class="font-sans text-[10px] font-semibold uppercase tracking-widest text-forest/55">Maestro · Conociendo a JESÚS</span>
             </div>
             <h1 class="font-serif text-3xl sm:text-4xl font-bold text-forest leading-tight">${escapeHtml(section.title)}</h1>
             ${intro ? `            <p class="font-serif italic text-base sm:text-lg text-ink/80 leading-relaxed mt-3">${linkifyBibleReferences(intro)}</p>` : ''}
@@ -2674,7 +2676,7 @@
             <span class="px-3 py-1.5 rounded-full bg-sage/30 text-forest font-sans text-xs font-bold">Autoguardado ✓</span>
           </div>
           <p class="font-serif text-sm sm:text-base text-ink/80 mb-5">
-            Anota aquí versículos, oraciones y lo que el Señor te ha mostrado a través de su Palabra durante estos 16 días.
+            Anota aquí versículos, oraciones y lo que el SEÑOR te ha mostrado a través de su Palabra durante estos 16 días.
           </p>
           <textarea
             rows="14"
@@ -2691,18 +2693,18 @@
         title: 'El evangelio y la verdadera conversión',
         source: 'Paul Washer — HeartCry Recursos en Español',
         links: [
-          { title: 'Cristo murió por nosotros', url: 'https://recursosespanol.com/videos/cristo-murio-por-nosotros/' },
+          { title: 'CRISTO murió por nosotros', url: 'https://recursosespanol.com/videos/cristo-murio-por-nosotros/' },
           { title: 'Serie: El Evangelio', url: 'https://recursosespanol.com/series/evangelio/' }
         ],
-        description: 'La serie incluye temas como la regeneración, el camino angosto, la seguridad de la salvación y la verdadera conversión.'
+        description: 'La serie incluye temas como la regeneración, el camino angosto, la seguridad de la Salvación y la verdadera conversión.'
       },
       {
-        title: 'La persona y la obra de Cristo',
+        title: 'La persona y la obra de CRISTO',
         source: 'Miguel Núñez, Sugel Michelén y John Piper',
         links: [
           { title: 'Conferencia «De regreso a la cruz»', url: 'https://integridadysabiduria.org/conferencias/por-su-causa-2010' }
         ],
-        description: 'Reúne enseñanzas sobre la cruz, la gloria de Dios y el propósito eterno de la redención.'
+        description: 'Reúne enseñanzas sobre la cruz, la gloria de DIOS y el propósito eterno de la redención.'
       },
       {
         title: 'Estudio bíblico y doctrina',
@@ -2710,7 +2712,7 @@
         links: [
           { title: 'Cursos y exposiciones bíblicas', url: 'https://www.entrenamientobiblico.com/expositores/sugel-michelen' }
         ],
-        description: 'Especialmente valiosos: Romanos, el Evangelio de Marcos, el Sermón del Monte, el Padre nuestro y el aposento alto.'
+        description: 'Especialmente valiosos: Romanos, el Evangelio de Marcos, el Sermón del Monte, el PADRE nuestro y el aposento alto.'
       },
       {
         title: 'La iglesia, el discipulado y la misión',
@@ -2753,7 +2755,7 @@
             <span class="font-sans text-xs font-bold uppercase tracking-[0.2em] text-terracotta">Para seguir profundizando</span>
             <h1 class="font-serif text-3xl sm:text-4xl font-bold text-forest mt-1">Recursos adicionales</h1>
             <p class="font-serif text-base sm:text-lg text-ink/75 mt-3">Predicaciones, cursos y estudios bíblicos para continuar aprendiendo de la Palabra.</p>
-            <p class="mt-4 rounded-2xl border border-forest/15 bg-sage/15 p-4 font-sans text-sm leading-relaxed text-forest"><strong>Cómo usar estos recursos:</strong> son ayudas para estudiar, no autoridades que debamos seguir ni sustitutos de la Biblia. Examina cada enseñanza a la luz de las Escrituras: la Palabra de Dios es la autoridad final (${linkifyBibleReferences('Hechos 17:11')}).</p>
+            <p class="mt-4 rounded-2xl border border-forest/15 bg-sage/15 p-4 font-sans text-sm leading-relaxed text-forest"><strong>Cómo usar estos recursos:</strong> son ayudas para estudiar, no autoridades que debamos seguir ni sustitutos de la Biblia. Examina cada enseñanza a la luz de las Escrituras: la Palabra de DIOS es la autoridad final (${linkifyBibleReferences('Hechos 17:11')}).</p>
           </header>
           <div class="space-y-3">${resourceCards}</div>
         </section>

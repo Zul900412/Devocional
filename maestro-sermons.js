@@ -2,7 +2,7 @@ window.MAESTRO_SERMONS = [
   {
     day: 1,
     preacher: 'Josías Grauman',
-    title: 'Juan 1:1-5 | El origen de Jesucristo',
+    title: 'Juan 1:1-5 | El origen de JESUCRISTO',
     url: 'https://www.youtube.com/watch?v=JYcvMPE0g2M'
   },
   {
@@ -14,19 +14,19 @@ window.MAESTRO_SERMONS = [
   {
     day: 3,
     preacher: 'Miguel Núñez',
-    title: 'La encarnación de Cristo',
+    title: 'La encarnación de CRISTO',
     url: 'https://www.youtube.com/watch?v=tV4ahArLAMY'
   },
   {
     day: 4,
     preacher: 'Paul Washer',
-    title: 'El valor de Cristo en la salvación',
+    title: 'El valor de CRISTO en la Salvación',
     url: 'https://www.youtube.com/watch?v=qSU-CDr9BQw'
   },
   {
     day: 5,
     preacher: 'Sugel Michelén',
-    title: '¿Quién dicen los hombres que es Jesús? Una pregunta tan relevante',
+    title: '¿Quién dicen los hombres que es JESÚS? Una pregunta tan relevante',
     url: 'https://www.youtube.com/watch?v=MNxeEsqfut8'
   },
   {
@@ -74,19 +74,19 @@ window.MAESTRO_SERMONS = [
   {
     day: 13,
     preacher: 'Sugel Michelén',
-    title: 'La Misión de Dios | Mateo 28:18-20',
+    title: 'La Misión de DIOS | Mateo 28:18-20',
     url: 'https://www.youtube.com/watch?v=KkeSQlWOy_Q'
   },
   {
     day: 14,
     preacher: 'Salvador Gómez Dickson',
-    title: '¡Velad! Cristo viene (1 Tesalonicenses 5:1-11)',
+    title: '¡Velad! CRISTO viene (1 Tesalonicenses 5:1-11)',
     url: 'https://www.youtube.com/watch?v=Vb8CseGXO5s'
   },
   {
     day: 15,
     preacher: 'Miguel Núñez',
-    title: 'La humillación de Cristo (Filipenses 2:5-8)',
+    title: 'La humillación de CRISTO (Filipenses 2:5-8)',
     url: 'https://www.youtube.com/watch?v=eJ0UmIeNzZo'
   },
   {
