@@ -96,3 +96,9 @@ window.MAESTRO_SERMONS = [
     url: 'https://www.youtube.com/watch?v=HGVq3O6_oNU'
   }
 ];
+
+// Cambia estos dos campos para actualizar la prédica recomendada de la portada.
+window.MAESTRO_FEATURED_SERMON = {
+  url: 'https://www.youtube.com/watch?v=HGVq3O6_oNU',
+  description: '¿Cómo luce una vida transformada por el evangelio? Una invitación a considerar el fruto de una fe viva a la luz de las Escrituras.'
+};
